@@ -1,11 +1,12 @@
 ﻿//
 // Generic Repository Implementation
 //
-// Copyright (C) 1995-2025, Yegor Mialyk. All Rights Reserved.
+// Copyright (C) 1995-2026, Yegor Mialyk. All Rights Reserved.
 //
 // Licensed under the MIT License. See the LICENSE file for details.
 //
 
+using System.Linq.Expressions;
 using EntityFrameworkCore.DbContextScope;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -56,7 +57,7 @@ public class GenericRepository<TEntity, TKey, TDbContext> : IRepository<TEntity,
 
     public ValueTask<EntityEntry<TEntity>> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
-        return DbSet.AddAsync(entity, cancellationToken);
+        return DbContext.AddAsync(entity, cancellationToken);
     }
 
     public void Attach(TEntity entity)
@@ -93,5 +94,12 @@ public class GenericRepository<TEntity, TKey, TDbContext> : IRepository<TEntity,
     public void DeleteRange(IEnumerable<TEntity> entities)
     {
         DbContext.RemoveRange(entities);
+    }
+
+    public void SetModified<TProperty>(TEntity entity, Expression<Func<TEntity, TProperty>> propertyExpression)
+    {
+        var entry = Entry(entity);
+
+        entry.Property(propertyExpression).IsModified = true;
     }
 }
